@@ -362,22 +362,5 @@ window.addEventListener('load', function() {
     }, 2500); // Tunggu 2.5 detik agar peta utama siap
 });
 </script>
-<script>
-// Fungsi untuk menghapus judul di dalam popup
-function hapusJudulPopup() {
-    var popupContent = document.getElementById('popup-content');
-    if (popupContent && popupContent.innerHTML !== "") {
-        // Ambil elemen pertama di dalam popup
-        var elemenPertama = popupContent.firstElementChild;
-        // Jika elemen pertama itu bukan garis (hr), kita sembunyikan/hapus
-        if (elemenPertama && elemenPertama.tagName !== 'HR') {
-            elemenPertama.style.display = 'none';
-        }
-    }
-}
-
-// Cek terus menerus setiap 0.5 detik apakah ada popup yang terbuka
-setInterval(hapusJudulPopup, 500);
-</script>
 </body>
 </html>
