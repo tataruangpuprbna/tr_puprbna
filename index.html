@@ -32,6 +32,29 @@
         white-space: nowrap !important;
     }
 </style>
+<style>
+    /* Merubah format tabel popup menjadi atas-bawah */
+    .ol-popup table, 
+    .ol-popup tbody, 
+    .ol-popup tr, 
+    .ol-popup td {
+        display: block !important;
+        width: 100% !important;
+        text-align: left !important;
+    }
+    
+    /* Memberi jarak antar baris agar tidak menempel */
+    .ol-popup td {
+        padding: 2px 0 !important; 
+        border: none !important; /* Menghilangkan garis tabel */
+    }
+
+    /* Membuat label (seperti Nama, Nm) menjadi tebal */
+    .ol-popup td:first-child {
+        font-weight: bold !important;
+        color: #333 !important;
+    }
+</style>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
