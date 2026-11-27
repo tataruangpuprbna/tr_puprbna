@@ -1,12 +1,6 @@
 <!doctype html>
 <html lang="en">
     <head>
-        <style>
-    /* Sembunyikan elemen pertama di dalam konten popup */
-    .ol-popup-content > div > div:first-child {
-        display: none !important;
-    }
-</style>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
@@ -367,6 +361,23 @@ window.addEventListener('load', function() {
 
     }, 2500); // Tunggu 2.5 detik agar peta utama siap
 });
+</script>
+<script>
+// Fungsi untuk menghapus judul di dalam popup
+function hapusJudulPopup() {
+    var popupContent = document.getElementById('popup-content');
+    if (popupContent && popupContent.innerHTML !== "") {
+        // Ambil elemen pertama di dalam popup
+        var elemenPertama = popupContent.firstElementChild;
+        // Jika elemen pertama itu bukan garis (hr), kita sembunyikan/hapus
+        if (elemenPertama && elemenPertama.tagName !== 'HR') {
+            elemenPertama.style.display = 'none';
+        }
+    }
+}
+
+// Cek terus menerus setiap 0.5 detik apakah ada popup yang terbuka
+setInterval(hapusJudulPopup, 500);
 </script>
 </body>
 </html>
