@@ -7,6 +7,22 @@
         display: none !important;
     }
         </style>
+        <style>
+    /* Mengecilkan kotak popup agar pas dengan teks */
+    .ol-popup {
+        min-width: unset !important; /* Menghapus batas lebar minimum */
+        width: max-content !important; /* Lebar mengikuti isi teks */
+        max-width: 250px !important; /* Batasi jika teksnya terlalu panjang */
+        padding: 5px 10px !important; /* Kurangi ruang kosong di dalam */
+    }
+    
+    /* Mengatur jarak teks di dalam popup */
+    #popup-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 12px !important; /* Ukuran huruf bisa disesuaikan */
+    }
+        </style>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
