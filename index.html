@@ -8,31 +8,27 @@
     }
         </style>
         <style>
-    /* Mengecilkan kotak popup agar pas dengan teks */
     .ol-popup {
-        min-width: unset !important; /* Menghapus batas lebar minimum */
-        width: max-content !important; /* Lebar mengikuti isi teks */
-        max-width: 250px !important; /* Batasi jika teksnya terlalu panjang */
-        padding: 5px 10px !important; /* Kurangi ruang kosong di dalam */
+        min-width: unset !important;
+        width: max-content !important;
+        padding: 2px 5px !important; /* Padding kotak luar */
     }
     
-    /* Mengatur jarak teks di dalam popup */
     #popup-content {
         padding: 0 !important;
         margin: 0 !important;
-        font-size: 12px !important; /* Ukuran huruf bisa disesuaikan */
+        font-size: 12px !important;
     }
-        </style>
-        <style>
-    /* Mengecilkan tabel di dalam popup qgis2web */
+
+    /* Tabel di dalam popup */
     .ol-popup table {
         width: auto !important;
-        max-width: 100% !important;
+        border-collapse: collapse !important; /* Merapatkan border tabel */
     }
     
-    /* Merapatkan jarak antar sel tabel */
+    /* Jarak antar kolom (teks Nm dan Isi) */
     .ol-popup td {
-        padding: 2px 2px !important;
+        padding: 1px 2px !important; /* 1px atas-bawah, 2px kiri-kanan */
         white-space: nowrap !important;
     }
 </style>
