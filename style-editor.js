@@ -23,10 +23,10 @@ window.addEventListener('load', function() {
             <label>Warna Isi (Fill):</label>
             <input type="color" id="color-fill" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
 
-            <label>Ketebalan Garis: <span id="val-width">1</span>px</label>
-            <input type="range" id="width-range" min="1" max="10" value="2" style="width: 100%; margin-bottom: 10px;">
+            <label>Ketebalan Garis: <span id="val-width">2</span>px</label>
+            <input type="range" id="width-range" min="1" max="15" value="2" style="width: 100%; margin-bottom: 10px;">
 
-            <label>Transparansi Isi: <span id="val-opacity">1.0</span></label>
+            <label>Transparansi Isi: <span id="val-opacity">0.1</span></label>
             <input type="range" id="opacity-range" min="0" max="1" step="0.1" value="0.1" style="width: 100%;">
         </div>
         <button id="toggle-style-btn" style="position: absolute; bottom: 20px; left: 10px; z-index: 9998; background: #333; color: white; padding: 8px 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">🎨 Pengaturan</button>
@@ -47,23 +47,17 @@ window.addEventListener('load', function() {
         };
 
         // 3. Isi Dropdown dengan Layer Vektor yang ada di Peta
+        var vectorLayers = [];
         map.getLayers().forEach(function(layer) {
             if (layer instanceof ol.layer.Vector && layer.get('title')) {
                 vectorLayers.push(layer);
                 var opt = document.createElement('option');
                 
-                // Simpan nama asli (yang ada HTML-nya) untuk sistem pencocokan
+                // Simpan nama asli untuk pencocokan sistem
                 opt.value = layer.get('title'); 
                 
-                // --- PROSES PEMBERSIHAN TEKS UNTUK DROPDOWN ---
-                var tempDiv = document.createElement("div");
-                tempDiv.innerHTML = layer.get('title');
-                var cleanName = tempDiv.textContent || tempDiv.innerText || "";
-                
-                // Bersihkan spasi berlebih atau teks aneh
-                cleanName = cleanName.replace(/undefined/gi, "").replace(/null/gi, "").trim();
-                
-                // Jika nama kosong, beri nama default
+                // PROSES PEMBERSIHAN TEKS (Hapus tag HTML <img>)
+                var cleanName = layer.get('title').replace(/<[^>]*>?/gm, '').trim();
                 if(cleanName === "") cleanName = "Layer Tanpa Nama";
                 
                 opt.text = cleanName;
@@ -89,6 +83,7 @@ window.addEventListener('load', function() {
             var bF = parseInt(hexFill.slice(5, 7), 16);
 
             vectorLayers.forEach(function(layer) {
+                // Cocokkan dengan nama asli layer
                 if (layer.get('title') === selectedTitle) {
                     var newStyle = new ol.style.Style({
                         stroke: new ol.style.Stroke({
