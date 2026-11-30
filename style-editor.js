@@ -15,7 +15,7 @@ window.addEventListener('load', function() {
             <h4 style="margin: 0 0 10px 0; font-size: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">🎨 Pengaturan Layer</h4>
             
             <label>Pilih Layer:</label>
-            <select id="layer-select" style="width: 100%; margin-bottom: 6px; padding: 3px;"></select>
+            <select id="layer-select" style="width: 100%; margin-bottom: 5px; padding: 2px; font-size: 9px;"></select>
 
             <label>Warna Garis (Stroke):</label>
             <input type="color" id="color-stroke" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
