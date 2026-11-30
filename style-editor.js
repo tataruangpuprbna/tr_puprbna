@@ -14,7 +14,7 @@ window.addEventListener('load', function() {
         <div id="style-panel" style="position: absolute; bottom: 10px; left: 10px; z-index: 9999; background: white; padding: 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 10px; display: none; width: 160px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;">
                 <h4 style="margin: 0; font-size: 14px;">🎨 Pengaturan Layer</h4>
-                <button id="close-style-btn" style="background: none; border: none; color: red; font-size: 16px; font-weight: bold; cursor: pointer; padding: 0;">✖</button>
+                <button onclick="document.getElementById('style-panel').style.display='none'; document.getElementById('toggle-style-btn').innerHTML='🎨 Pengaturan';" style="background: none; border: none; color: red; font-size: 16px; font-weight: bold; cursor: pointer; padding: 0;">✖</button>
             </div>
             
             <label>Pilih Layer:</label>
