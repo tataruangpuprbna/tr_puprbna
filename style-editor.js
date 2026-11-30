@@ -47,13 +47,26 @@ window.addEventListener('load', function() {
         };
 
         // 3. Isi Dropdown dengan Layer Vektor yang ada di Peta
-        var vectorLayers = [];
         map.getLayers().forEach(function(layer) {
             if (layer instanceof ol.layer.Vector && layer.get('title')) {
                 vectorLayers.push(layer);
                 var opt = document.createElement('option');
-                opt.value = layer.get('title');
-                opt.text = layer.get('title');
+                
+                // Simpan nama asli (yang ada HTML-nya) untuk sistem pencocokan
+                opt.value = layer.get('title'); 
+                
+                // --- PROSES PEMBERSIHAN TEKS UNTUK DROPDOWN ---
+                var tempDiv = document.createElement("div");
+                tempDiv.innerHTML = layer.get('title');
+                var cleanName = tempDiv.textContent || tempDiv.innerText || "";
+                
+                // Bersihkan spasi berlebih atau teks aneh
+                cleanName = cleanName.replace(/undefined/gi, "").replace(/null/gi, "").trim();
+                
+                // Jika nama kosong, beri nama default
+                if(cleanName === "") cleanName = "Layer Tanpa Nama";
+                
+                opt.text = cleanName;
                 layerSelect.appendChild(opt);
             }
         });
