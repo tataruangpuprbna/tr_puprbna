@@ -66,23 +66,39 @@ window.addEventListener('load', function() {
             }
         };
 
-        // 3. Isi Dropdown dengan Layer Vektor yang ada di Peta
+        // 3. Isi Dropdown dengan Layer Vektor (Diperbarui Otomatis)
         var vectorLayers = [];
-        map.getLayers().forEach(function(layer) {
-            if (layer instanceof ol.layer.Vector && layer.get('title')) {
-                vectorLayers.push(layer);
-                var opt = document.createElement('option');
-                
-                // Simpan nama asli untuk pencocokan sistem
-                opt.value = layer.get('title'); 
-                
-                // PROSES PEMBERSIHAN TEKS (Hapus tag HTML <img>)
-                var cleanName = layer.get('title').replace(/<[^>]*>?/gm, '').trim();
-                if(cleanName === "") cleanName = "Layer Tanpa Nama";
-                
-                opt.text = cleanName;
-                layerSelect.appendChild(opt);
+        
+        function perbaruiDaftarLayer() {
+            var currentValue = layerSelect.value; // Simpan pilihan saat ini
+            layerSelect.innerHTML = ''; // Kosongkan dropdown
+            vectorLayers = []; // Reset daftar
+
+            map.getLayers().forEach(function(layer) {
+                if (layer instanceof ol.layer.Vector && layer.get('title')) {
+                    vectorLayers.push(layer);
+                    var opt = document.createElement('option');
+                    opt.value = layer.get('title'); 
+                    
+                    var cleanName = layer.get('title').replace(/<[^>]*>?/gm, '').trim();
+                    if(cleanName === "") cleanName = "Layer Tanpa Nama";
+                    
+                    opt.text = cleanName;
+                    layerSelect.appendChild(opt);
+                }
+            });
+
+            // Kembalikan pilihan pengguna jika layer-nya masih ada
+            if(currentValue) {
+                layerSelect.value = currentValue;
             }
+        }
+
+        // Panggil pertama kali
+        perbaruiDaftarLayer();
+
+        // Perbarui daftar setiap 2 detik (untuk menangkap GeoJSON yang telat dimuat)
+        setInterval(perbaruiDaftarLayer, 2000);
         });
 
         // 4. Fungsi Mengubah Style
