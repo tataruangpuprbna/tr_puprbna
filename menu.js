@@ -1,11 +1,19 @@
 window.addEventListener('load', function() {
-    // Tunggu 3 detik agar semua layer selesai dimuat
-    setTimeout(function() {
+    // Kita gunakan setInterval agar terus mengecek, bukan setTimeout
+    var cekLayer = setInterval(function() {
         var m = window.map || window.olMap;
-        if (!m) return;
         var list = document.getElementById('layer-list');
-        if (!list) return;
         
+        // Jika peta belum siap, atau menu belum ada, tunggu.
+        if (!m || !list) return;
+        
+        // Jika menu sudah terisi (bukan tulisan "Memuat layer..."), hentikan pengecekan.
+        if (!list.innerHTML.includes('Memuat layer') && list.innerHTML !== '') {
+            clearInterval(cekLayer);
+            return;
+        }
+
+        // Jika masih kosong, buat menunya
         list.innerHTML = ''; 
         
         m.getLayers().forEach(function(layer) {
@@ -23,10 +31,10 @@ window.addEventListener('load', function() {
                 }
 
                 var label = document.createElement('label');
-                label.style.display = 'flex'; // Ubah ke flex agar sejajar
+                label.style.display = 'flex';
                 label.style.alignItems = 'flex-start';
                 label.style.cursor = 'pointer';
-                label.style.padding = '6px 0'; // Padding ekstra agar mudah diklik di HP
+                label.style.padding = '6px 0';
                 label.style.marginBottom = '2px';
                 
                 var cb = document.createElement('input');
@@ -51,5 +59,11 @@ window.addEventListener('load', function() {
                 list.appendChild(label);
             }
         });
-    }, 3000); 
+        
+        // Jika setelah dicek ternyata tidak ada layer sama sekali, beri pesan
+        if(list.innerHTML === '') {
+            list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
+        }
+
+    }, 1000); // Cek setiap 1 detik
 });
