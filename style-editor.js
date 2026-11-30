@@ -33,6 +33,14 @@ window.addEventListener('load', function() {
             <input type="range" id="opacity-range" min="0" max="1" step="0.1" value="0.1" style="width: 100%;">
         </div>
         <button id="toggle-style-btn" style="position: absolute; bottom: 20px; left: 10px; z-index: 9998; background: #333; color: white; padding: 8px 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">🎨 Pengaturan</button>
+                // Fungsi untuk tombol X (Tutup)
+        var closeBtn = document.getElementById('close-style-btn');
+        if (closeBtn) {
+            closeBtn.onclick = function() {
+                panel.style.display = 'none';
+                btn.innerHTML = '🎨 Pengaturan'; // Kembalikan teks tombol utama
+            };
+        }
         `;
         document.body.insertAdjacentHTML('beforeend', panelHTML);
 
