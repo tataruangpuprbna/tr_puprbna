@@ -23,6 +23,9 @@ var style_PKKPR_2026_1 = function(feature, resolution){
         labelText = String("");
     }
     var style = [ new ol.style.Style({
+        fill: new ol.style.Fill({
+            color: 'rgba(255, 255, 255, 0.01)' // Putih transparan 1% (Bisa diklik, tak terlihat)
+        }),
         stroke: new ol.style.Stroke({color: 'rgba(14,187,230,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.988}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
