@@ -41,9 +41,18 @@ window.addEventListener('load', function() {
         var widthRange = document.getElementById('width-range');
         var opacityRange = document.getElementById('opacity-range');
 
+        // Pastikan panel tertutup saat awal dimuat
+        panel.style.display = 'none'; 
+
         // 2. Toggle Buka-Tutup Panel
         btn.onclick = function() {
-            panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                btn.innerHTML = '❌ Tutup'; // Ganti teks tombol saat terbuka
+            } else {
+                panel.style.display = 'none';
+                btn.innerHTML = '🎨 Pengaturan'; // Ganti teks saat tertutup
+            }
         };
 
         // 3. Isi Dropdown dengan Layer Vektor yang ada di Peta
