@@ -1,5 +1,5 @@
 window.addEventListener('load', function() {
-    // Kita beri waktu 5 detik agar semua layer (termasuk Esri) selesai dimuat
+    // Tunggu 3 detik agar semua layer selesai dimuat
     setTimeout(function() {
         var m = window.map || window.olMap;
         if (!m) return;
@@ -9,7 +9,6 @@ window.addEventListener('load', function() {
         list.innerHTML = ''; 
         
         m.getLayers().forEach(function(layer) {
-            // Deteksi apakah layer ini Esri
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
             
             if (layer instanceof ol.layer.Vector || isEsri) {
@@ -19,21 +18,38 @@ window.addEventListener('load', function() {
                 var teks = temp.textContent || temp.innerText || "";
                 
                 var lowerTeks = teks.toLowerCase();
-                // Buang "layer peta", "basemap", "tanpa nama", dan teks kosong
                 if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
                     return;
                 }
 
                 var label = document.createElement('label');
-                label.style.display = 'block';
+                label.style.display = 'flex'; // Ubah ke flex agar sejajar
+                label.style.alignItems = 'flex-start';
+                label.style.cursor = 'pointer';
+                label.style.padding = '6px 0'; // Padding ekstra agar mudah diklik di HP
+                label.style.marginBottom = '2px';
+                
                 var cb = document.createElement('input');
                 cb.type = 'checkbox';
                 cb.checked = layer.getVisible();
+                cb.style.marginRight = '8px';
+                cb.style.marginTop = '3px';
                 cb.onchange = function() { layer.setVisible(this.checked); };
                 label.appendChild(cb);
-                label.appendChild(document.createTextNode(" " + teks));
+
+                // Fitur merapikan teks jalan ke bawah
+                var teksRapi = teks;
+                if ((teks.match(/Jalan/g) || []).length > 1) {
+                    teksRapi = teks.replace(/(Jalan)/g, '<br>$1').trim();
+                    if (teksRapi.startsWith('<br>')) { teksRapi = teksRapi.substring(4); }
+                }
+                
+                var spanTeks = document.createElement('span');
+                spanTeks.innerHTML = teksRapi;
+                label.appendChild(spanTeks);
+                
                 list.appendChild(label);
             }
         });
-    }, 5000); // 5000 milidetik = 5 detik
+    }, 3000); 
 });
