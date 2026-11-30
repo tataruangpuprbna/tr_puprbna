@@ -106,6 +106,7 @@ window.addEventListener('load', function() {
 
             vectorLayers.forEach(function(layer) {
                 if (layer.get('title') === selectedTitle) {
+                    // Style untuk Garis dan Poligon
                     var newStyle = new ol.style.Style({
                         stroke: new ol.style.Stroke({
                             color: `rgba(${rS}, ${gS}, ${bS}, 1)`,
@@ -113,6 +114,17 @@ window.addEventListener('load', function() {
                         }),
                         fill: new ol.style.Fill({
                             color: `rgba(${rF}, ${gF}, ${bF}, ${opacity})`
+                        }),
+                        // Style untuk Titik (Point) agar tidak hilang saat diubah
+                        image: new ol.style.Circle({
+                            radius: width * 2,
+                            fill: new ol.style.Fill({ 
+                                color: `rgba(${rF}, ${gF}, ${bF}, 1)` 
+                            }),
+                            stroke: new ol.style.Stroke({ 
+                                color: `rgba(${rS}, ${gS}, ${bS}, 1)`, 
+                                width: 1 
+                            })
                         })
                     });
                     layer.setStyle(newStyle);
