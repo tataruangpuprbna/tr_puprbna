@@ -11,11 +11,11 @@ window.addEventListener('load', function() {
     function buatPanelEditor(map) {
         // 1. Buat Elemen HTML Panel
         var panelHTML = `
-        <div id="style-panel" style="position: absolute; bottom: 20px; left: 10px; z-index: 9999; background: white; padding: 10px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 12px; display: none; width: 220px;">
+        <div id="style-panel" style="position: absolute; bottom: 10px; left: 10px; z-index: 9999; background: white; padding: 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 10px; display: none; width: 160px;">
             <h4 style="margin: 0 0 10px 0; font-size: 14px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">🎨 Pengaturan Layer</h4>
             
             <label>Pilih Layer:</label>
-            <select id="layer-select" style="width: 100%; margin-bottom: 10px; padding: 3px;"></select>
+            <select id="layer-select" style="width: 100%; margin-bottom: 6px; padding: 3px;"></select>
 
             <label>Warna Garis (Stroke):</label>
             <input type="color" id="color-stroke" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
