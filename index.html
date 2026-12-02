@@ -407,6 +407,28 @@ window.addEventListener('load', function() {
             visible: false // Agar tidak langsung terbuka
         });
         m.addLayer(window.layerAPKSB);
+                // Interaksi klik untuk memunculkan popup APKSB
+        m.on('singleclick', function(evt) {
+            var feature = m.forEachFeatureAtPixel(evt.pixel, function(feature, layer) {
+                return feature;
+            });
+            
+            if (feature) {
+                var content = "";
+                var props = feature.getProperties();
+                for (var key in props) {
+                    if (key !== 'geometry') {
+                        content += "<b>" + key + "</b>: " + props[key] + "<br>";
+                    }
+                }
+                if (content !== "") {
+                    document.getElementById('popup-content').innerHTML = content;
+                    document.getElementById('popup').style.display = 'block';
+                }
+            } else {
+                document.getElementById('popup').style.display = 'none';
+            }
+        });
 
     }, 2500); // Tunggu 2.5 detik agar peta utama siap
 });
