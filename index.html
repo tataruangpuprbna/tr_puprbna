@@ -408,7 +408,8 @@ window.addEventListener('load', function() {
         });
         m.addLayer(window.layerAPKSB);
                 // Interaksi klik untuk memunculkan popup APKSB
-        m.on'singleclick', function(evt) {
+        // Interaksi klik untuk memunculkan popup APKSB & Gampong
+        m.on('singleclick', function(evt) {
             var feature = m.forEachFeatureAtPixel(evt.pixel, function(feature, layer) {
                 return feature;
             });
@@ -417,11 +418,10 @@ window.addEventListener('load', function() {
                 var content = "";
                 var props = feature.getProperties();
                 
-                // Hanya tampilkan kolom 'GAMPONG' (atau sesuaikan dengan nama kolom di file Anda)
                 if (props['GAMPONG']) {
                     content += props['GAMPONG'];
                 }
-                }
+                
                 if (content !== "") {
                     document.getElementById('popup-content').innerHTML = content;
                     document.getElementById('popup').style.display = 'block';
@@ -430,6 +430,7 @@ window.addEventListener('load', function() {
                 document.getElementById('popup').style.display = 'none';
             }
         });
+        
     }, 2500); // Tunggu 2.5 detik agar peta utama siap
 });
 </script>
