@@ -10,46 +10,57 @@ window.addEventListener('load', function() {
                 return feature;
             });
             
-            var popupEl = document.getElementById('popup');
-            var contentEl = document.getElementById('popup-content');
+            // Sembunyikan popup bawaan qgis2web agar tidak dobel
+            var bawaan = document.getElementById('popup');
+            if(bawaan) bawaan.style.display = 'none';
+
+            // Hapus kotak popup buatan kita sebelumnya (jika ada)
+            var kotakLama = document.getElementById('popup-kustom');
+            if (kotakLama) kotakLama.remove();
 
             if (feature) {
                 var content = "";
                 var props = feature.getProperties();
                 
-                // 1. Prioritas Utama: APKSB (kolom Nama)
-                if (props['Nama']) {
-                    content = props['Nama'];
-                } 
-                // 2. PKKPR (kolom NAMA, Nama, atau Nm)
-                else if (props['NAMA'] || props['Nama'] || props['Nm']) {
-                    content = props['NAMA'] || props['Nama'] || props['Nm'];
-                }
-                // 3. Gampong (kolom GAMPONG)
-                else if (props['GAMPONG']) {
-                    content = props['GAMPONG'];
-                }
-                // 4. Jalan (kolom NAMA)
-                else if (props['NAMA']) {
-                    content = props['NAMA'];
+                // Cari teks dari kolom manapun yang ada isinya
+                if (props['GAMPONG']) content = props['GAMPONG'];
+                else if (props['NAMA']) content = props['NAMA'];
+                else if (props['Nama']) content = props['Nama'];
+                else if (props['Nm']) content = props['Nm'];
+                else {
+                    // Trik Cadangan: Ambil kolom teks pertama yang ada isinya
+                    for (var key in props) {
+                        if (key !== 'geometry' && key !== 'id' && !key.includes('style')) {
+                            if (props[key] && typeof props[key] === 'string' && props[key].trim() !== "") {
+                                content = props[key];
+                                break;
+                            }
+                        }
+                    }
                 }
 
                 if (content !== "") {
-                    // Tampilkan teksnya saja (tanpa judul kolom)
-                    contentEl.innerHTML = "<div style='text-align:center; font-weight:bold;'>" + content + "</div>";
-                    popupEl.style.display = 'block';
+                    // BUAT KOTAK POPUP SENDIRI
+                    var div = document.createElement('div');
+                    div.id = 'popup-kustom';
+                    div.innerHTML = content;
+                    div.style.position = 'absolute';
+                    // Posisi disesuaikan agar pas di ujung kursor
+                    div.style.left = evt.pixel[0] + 'px'; 
+                    div.style.top = evt.pixel[1] + 'px';
+                    div.style.background = 'white';
+                    div.style.padding = '5px 10px';
+                    div.style.borderRadius = '5px';
+                    div.style.boxShadow = '0 0 5px rgba(0,0,0,0.5)';
+                    div.style.fontWeight = 'bold';
+                    div.style.fontSize = '12px';
+                    div.style.zIndex = '9999';
+                    div.style.pointerEvents = 'none'; // Agar tidak menghalangi klik
                     
-                    // Trik agar posisi popup menempel tepat di kursor mouse
-                    // qgis2web secara bawaan menaruh popup di titik klik (evt.coordinate)
-                    // Kita cukup memastikan tidak ada offset CSS yang aneh
-                    var pixel = m.getPixelFromCoordinate(evt.coordinate);
-                    popupEl.style.left = pixel[0] + 'px';
-                    popupEl.style.top = pixel[1] + 'px';
-                } else {
-                    popupEl.style.display = 'none';
+                    // Masukkan ke dalam peta
+                    var mapContainer = document.getElementById('map');
+                    mapContainer.appendChild(div);
                 }
-            } else {
-                popupEl.style.display = 'none';
             }
         });
     }, 1000);
