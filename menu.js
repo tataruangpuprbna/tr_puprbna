@@ -26,7 +26,7 @@ window.addEventListener('load', function() {
                 var teks = temp.textContent || temp.innerText || "";
                 
                 var lowerTeks = teks.toLowerCase();
-                if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
+                if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || lowerTeks.includes('jalanbna') || teks.trim() === "") {
                     return;
                 }
 
