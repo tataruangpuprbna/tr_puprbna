@@ -17,25 +17,36 @@ window.addEventListener('load', function() {
                 var content = "";
                 var props = feature.getProperties();
                 
-                // Looping SEMUA data yang ada di dalam layer
-                for (var key in props) {
-                    // Abaikan data geometri (garis/titik) dan data sistem
-                    if (key !== 'geometry' && key !== 'id' && !key.includes('style')) {
-                        var nilai = props[key];
-                        // Jika nilainya ada isinya (bukan kosong/null)
-                        if (nilai !== null && nilai !== undefined && String(nilai).trim() !== "") {
-                            // Tampilkan Nama Kolom : Isi Data
-                            content += "<b>" + key + "</b>: " + nilai + "<br>";
-                        }
-                    }
+                // 1. Prioritas Utama: APKSB (kolom Nama)
+                if (props['Nama']) {
+                    content = props['Nama'];
+                } 
+                // 2. PKKPR (kolom NAMA, Nama, atau Nm)
+                else if (props['NAMA'] || props['Nama'] || props['Nm']) {
+                    content = props['NAMA'] || props['Nama'] || props['Nm'];
+                }
+                // 3. Gampong (kolom GAMPONG)
+                else if (props['GAMPONG']) {
+                    content = props['GAMPONG'];
+                }
+                // 4. Jalan (kolom NAMA)
+                else if (props['NAMA']) {
+                    content = props['NAMA'];
                 }
 
                 if (content !== "") {
-                    contentEl.innerHTML = content;
+                    // Tampilkan teksnya saja (tanpa judul kolom)
+                    contentEl.innerHTML = "<div style='text-align:center; font-weight:bold;'>" + content + "</div>";
                     popupEl.style.display = 'block';
+                    
+                    // Trik agar posisi popup menempel tepat di kursor mouse
+                    // qgis2web secara bawaan menaruh popup di titik klik (evt.coordinate)
+                    // Kita cukup memastikan tidak ada offset CSS yang aneh
+                    var pixel = m.getPixelFromCoordinate(evt.coordinate);
+                    popupEl.style.left = pixel[0] + 'px';
+                    popupEl.style.top = pixel[1] + 'px';
                 } else {
-                    contentEl.innerHTML = "Data kosong";
-                    popupEl.style.display = 'block';
+                    popupEl.style.display = 'none';
                 }
             } else {
                 popupEl.style.display = 'none';
