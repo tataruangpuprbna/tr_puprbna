@@ -14,41 +14,37 @@ window.addEventListener('load', function() {
             var contentEl = document.getElementById('popup-content');
 
             if (feature) {
-                var content = "";
+                var content = "Tidak ada data nama";
                 var props = feature.getProperties();
                 
-                // 1. Cari nama layer (untuk tahu ini Gampong, PKKPR, atau APKSB)
+                // 1. Cari nama layer
                 var layer = feature.getLayer ? feature.getLayer() : null;
                 var layerName = layer ? layer.get('title') : "";
 
-                // 2. LOGIKA DETEKTIF (Mencari kolom yang paling relevan)
+                // 2. Jika ini Gampong
                 if (props['GAMPONG'] || props['Gampong']) {
                     content = props['GAMPONG'] || props['Gampong'];
                 } 
-                else if (props['Nm'] || props['NM'] || props['nm'] || props['Nama'] || props['NAMA']) {
-                    content = props['Nm'] || props['NM'] || props['nm'] || props['Nama'] || props['NAMA'];
-                }
-                // Jika tidak ada kolom yang cocok, kita ambil kolom teks pertama yang ada isinya
+                // 3. Jika ini PKKPR atau APKSB (Cari kolom apa saja yang mengandung kata Nama)
                 else {
                     for (var key in props) {
-                        if (key !== 'geometry' && typeof props[key] === 'string' && props[key].trim() !== "") {
-                            content = props[key];
-                            break; // Berhenti di kolom teks pertama
+                        var lowerKey = key.toLowerCase();
+                        // Cari kolom yang ada kata "nama" atau "nm" atau "name"
+                        if (lowerKey.includes('nama') || lowerKey === 'nm' || lowerKey.includes('name')) {
+                            if(props[key] && String(props[key]).trim() !== "") {
+                                content = props[key];
+                                break;
+                            }
                         }
                     }
                 }
 
-                if (content !== "") {
-                    contentEl.innerHTML = "<div style='text-align:center; font-weight:bold; padding:2px;'>" + content + "</div>";
-                    popupEl.style.display = 'block';
-                    
-                    // Kunci posisi tepat di atas titik klik
-                    var pixel = m.getPixelFromCoordinate(evt.coordinate);
-                    popupEl.style.left = (pixel[0] - 50) + 'px'; // Geser kiri 50px agar di tengah
-                    popupEl.style.top = (pixel[1] - 50) + 'px'; // Geser atas 50px
-                } else {
-                    popupEl.style.display = 'none';
-                }
+                // 4. Tampilkan teks
+                contentEl.innerHTML = "<div style='text-align:center; font-weight:bold; padding:5px;'>" + content + "</div>";
+                
+                // 5. Gunakan fitur posisi bawaan qgis2web (jangan diubah manual)
+                popupEl.style.display = 'block';
+                
             } else {
                 popupEl.style.display = 'none';
             }
