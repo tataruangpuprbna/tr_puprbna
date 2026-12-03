@@ -408,33 +408,12 @@ window.addEventListener('load', function() {
         });
         m.addLayer(window.layerAPKSB);
                 // Interaksi klik untuk memunculkan popup APKSB
-        // Interaksi klik untuk memunculkan popup APKSB & Gampong
-        m.on('singleclick', function(evt) {
-            var feature = m.forEachFeatureAtPixel(evt.pixel, function(feature, layer) {
-                return feature;
-            });
-            
-            if (feature) {
-                var content = "";
-                var props = feature.getProperties();
-                
-                if (props['GAMPONG']) {
-                    content += props['GAMPONG'];
-                }
-                
-                if (content !== "") {
-                    document.getElementById('popup-content').innerHTML = content;
-                    document.getElementById('popup').style.display = 'block';
-                }
-            } else {
-                document.getElementById('popup').style.display = 'none';
-            }
-        });
-        
+        // Interaksi klik untuk memunculkan popup APKSB & Gampong        
     }, 2500); // Tunggu 2.5 detik agar peta utama siap
 });
 </script>
 <script src="style-editor.js"></script>
 <script src="jalan-layer.js"></script>
+<script src="popup.js"></script>
 </body>
 </html>
