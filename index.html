@@ -117,39 +117,53 @@
         </svg>
     </button>
 </div>
-<div id="xy-input-box" style="position: absolute; top: 10px; right: 10px; background: white; padding: 10px; border-radius: 5px; z-index: 1000; box-shadow: 0 0 5px rgba(0,0,0,0.3); font-family: sans-serif;">
-    <label style="font-size: 12px; font-weight: bold;">Cari Koordinat (X, Y):</label><br>
-    <div style="display: flex; gap: 5px; margin-top: 5px;">
-        <input type="text" id="xy-coord" placeholder="Contoh: 106.8, -6.2" style="padding: 3px; width: 110px; font-size: 12px; border: 1px solid #ccc; border-radius: 3px;">
-        <button onclick="
-            var input=document.getElementById('xy-coord').value; 
-            var c=input.split(','); 
-            if(c.length!==2){
-                alert('Format salah! Gunakan format: X, Y');
-            } else { 
-                var x=parseFloat(c[0]); 
-                var y=parseFloat(c[1]); 
-                var p=ol.proj.fromLonLat([x, y]); 
-                var m=(typeof map!=='undefined')?map:olMap; 
-                
-                if(window.xyMarkerLayer){ m.removeLayer(window.xyMarkerLayer); }
-                
-                window.xyMarkerLayer = new ol.layer.Vector({
-                    source: new ol.source.Vector({
-                        features: [new ol.Feature({ geometry: new ol.geom.Point(p) })]
-                    }),
-                    style: new ol.style.Style({
-                        image: new ol.style.Icon({
-                            anchor: [0.5, 1],
-                            src: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-                            scale: 0.8
+<!-- Tombol Ikon XY -->
+<div id="xy-btn-container" style="position: absolute; top: 10px; right: 10px; z-index: 1000; text-align: right;">
+    <button onclick="document.getElementById('xy-input-box').style.display = (document.getElementById('xy-input-box').style.display === 'none' ? 'block' : 'none');" style="padding: 6px 10px; background: #00529B; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; box-shadow: 0 0 5px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 5px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8.5 5.5a.5.5 0 0 0-1 0v.634l-.549-.317a.5.5 0 1 0-.5.866L7 7l-.549.317a.5.5 0 1 0 .5.866l.549-.317V8.5a.5.5 0 0 0 1 0v-.634l.549.317a.5.5 0 1 0 .5-.866L9 7l.549-.317a.5.5 0 1 0-.5-.866l-.549.317V5.5z"/>
+          <path d="M5.5 9a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zm0 2a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5z"/>
+          <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+        </svg>
+        XY
+    </button>
+
+    <!-- Kotak Pencarian (Disembunyikan di awal) -->
+    <div id="xy-input-box" style="display: none; margin-top: 5px; background: white; padding: 10px; border-radius: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.3); font-family: sans-serif; text-align: left;">
+        <label style="font-size: 12px; font-weight: bold;">Cari Koordinat:</label><br>
+        <div style="display: flex; gap: 5px; margin-top: 5px;">
+            <input type="text" id="xy-coord" placeholder="106.8, -6.2" style="padding: 3px; width: 110px; font-size: 12px; border: 1px solid #ccc; border-radius: 3px;">
+            <button onclick="
+                var input=document.getElementById('xy-coord').value; 
+                var c=input.split(','); 
+                if(c.length!==2){
+                    alert('Format salah! Gunakan format: X, Y');
+                } else { 
+                    var x=parseFloat(c[0]); 
+                    var y=parseFloat(c[1]); 
+                    var p=ol.proj.fromLonLat([x, y]); 
+                    var m=(typeof map!=='undefined')?map:olMap; 
+                    
+                    if(window.xyMarkerLayer){ m.removeLayer(window.xyMarkerLayer); }
+                    
+                    window.xyMarkerLayer = new ol.layer.Vector({
+                        source: new ol.source.Vector({
+                            features: [new ol.Feature({ geometry: new ol.geom.Point(p) })]
+                        }),
+                        style: new ol.style.Style({
+                            image: new ol.style.Icon({
+                                anchor: [0.5, 1],
+                                src: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+                                scale: 0.8
+                            })
                         })
-                    })
-                });
-                m.addLayer(window.xyMarkerLayer);
-                m.getView().animate({ center: p, zoom: 18, duration: 1500 }); 
-            }" style="padding: 3px 8px; background: #00529B; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">Cari</button>
+                    });
+                    m.addLayer(window.xyMarkerLayer);
+                    m.getView().animate({ center: p, zoom: 18, duration: 1500 }); 
+                }" style="padding: 3px 8px; background: #00529B; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">Cari</button>
+        </div>
     </div>
+</div>
 </div>
             <div id="popup" class="ol-popup">
                 <a href="#" id="popup-closer" class="ol-popup-closer"></a>
