@@ -11,7 +11,7 @@ window.addEventListener('load', function() {
     function buatPanelEditor(map) {
         // 1. Buat Elemen HTML Panel
         var panelHTML = `
-        <div id="style-panel" style="position: absolute; bottom: 10px; left: 10px; z-index: 9999; background: white; padding: 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 10px; display: none; width: 160px;">
+        <div id="style-panel" style="position: absolute; bottom: 10px; left: 10px; z-index: 9999; background: white; padding: 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 10px; display: none; width: 140px;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;">
                 <h4 style="margin: 0; font-size: 14px;">🎨 Pengaturan</h4>
                 <button onclick="document.getElementById('style-panel').style.display='none'; document.getElementById('toggle-style-btn').style.display='block';" style="background: none; border: none; color: red; font-size: 16px; font-weight: bold; cursor: pointer; padding: 0;">✖</button>
