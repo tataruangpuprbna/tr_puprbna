@@ -8,34 +8,41 @@ window.addEventListener('load', function() {
     }, 500);
 
     function buatPanelEditor(map) {
+        // Wadah Utama untuk Tombol Gear & Panel (Posisi di Kanan)
         var panelHTML = `
-        <div id="style-panel" style="display: none; position: absolute; top: 0; right: 35px; z-index: 9999; background: white; padding: 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 10px; width: 160px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;">
-                <h4 style="margin: 0; font-size: 14px;">🎨 Pengaturan</h4>
-                <button onclick="document.getElementById('style-panel').style.display='none'; document.getElementById('toggle-style-btn').style.display='flex';" style="background: none; border: none; color: red; font-size: 16px; font-weight: bold; cursor: pointer; padding: 0;">✖</button>
-            </div>
+        <div id="gear-container" style="position: absolute; top: 120px; right: 10px; z-index: 9998; display: flex; flex-direction: row-reverse; align-items: flex-start;">
             
-            <label>Pilih Layer:</label>
-            <select id="layer-select" style="width: 100%; margin-bottom: 5px; padding: 2px; font-size: 9px;"></select>
+            <!-- Tombol Gear -->
+            <button id="toggle-style-btn" style="width: 27px; height: 27px; padding: 0; background: #F7CB4F; color: #374774; border: none; border-radius: 5px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 5px rgba(0,0,0,0.3); margin-left: 8px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: middle;">
+                  <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
+                </svg>
+            </button>
 
-            <label>Warna Garis (Stroke):</label>
-            <input type="color" id="color-stroke" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
+            <!-- Panel Pengaturan -->
+            <div id="style-panel" style="display: none; background: white; padding: 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-family: sans-serif; font-size: 10px; width: 160px; border: 1px solid #ccc;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;">
+                    <h4 style="margin: 0; font-size: 14px;">🎨 Pengaturan</h4>
+                    <button onclick="document.getElementById('style-panel').style.display='none';" style="background: none; border: none; color: red; font-size: 16px; font-weight: bold; cursor: pointer; padding: 0;">✖</button>
+                </div>
+                
+                <label>Pilih Layer:</label>
+                <select id="layer-select" style="width: 100%; margin-bottom: 5px; padding: 2px; font-size: 9px;"></select>
 
-            <label>Warna Isi (Fill):</label>
-            <input type="color" id="color-fill" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
+                <label>Warna Garis (Stroke):</label>
+                <input type="color" id="color-stroke" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
 
-            <label>Ketebalan Garis: <span id="val-width">2</span>px</label>
-            <input type="range" id="width-range" min="1" max="15" value="2" style="width: 100%; margin-bottom: 10px;">
+                <label>Warna Isi (Fill):</label>
+                <input type="color" id="color-fill" style="width: 100%; margin-bottom: 10px; height: 30px; cursor: pointer;">
 
-            <label>Transparansi Isi: <span id="val-opacity">0.1</span></label>
-            <input type="range" id="opacity-range" min="0" max="1" step="0.1" value="0.1" style="width: 100%;">
+                <label>Ketebalan Garis: <span id="val-width">2</span>px</label>
+                <input type="range" id="width-range" min="1" max="15" value="2" style="width: 100%; margin-bottom: 10px;">
+
+                <label>Transparansi Isi: <span id="val-opacity">0.1</span></label>
+                <input type="range" id="opacity-range" min="0" max="1" step="0.1" value="0.1" style="width: 100%;">
+            </div>
+
         </div>
-        
-        <button id="toggle-style-btn" style="position: absolute; top: 120px; right: 10px; z-index: 9998; background: #F7CB4F; color: #374774; width: 27px; height: 27px; padding: 0; border: none; border-radius: 5px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 5px rgba(0,0,0,0.3);">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: middle;">
-              <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
-            </svg>
-        </button>
         `;
         document.body.insertAdjacentHTML('beforeend', panelHTML);
 
@@ -48,9 +55,7 @@ window.addEventListener('load', function() {
         var opacityRange = document.getElementById('opacity-range');
 
         btn.onclick = function() {
-            if (panel.style.display === 'none') {
-                panel.style.display = 'block';
-            }
+            panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
         };
 
         var vectorLayers = [];
