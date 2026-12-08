@@ -10,7 +10,7 @@ window.addEventListener('load', function() {
     function buatPanelEditor(map) {
         // Wadah Utama untuk Tombol Gear & Panel (Posisi di Kanan)
         var panelHTML = `
-        <div id="gear-container" style="position: absolute; top: 120px; right: 10px; z-index: 9998; display: flex; flex-direction: row-reverse; align-items: flex-start;">
+        <div id="gear-container" style="position: absolute; top: 110px; right: 10px; z-index: 9998; display: flex; flex-direction: row-reverse; align-items: flex-start;">
             
             <!-- Tombol Gear -->
             <button id="toggle-style-btn" style="width: 27px; height: 27px; padding: 0; background: #F7CB4F; color: #374774; border: none; border-radius: 5px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 5px rgba(0,0,0,0.3); margin-left: 8px;">
