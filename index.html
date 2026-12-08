@@ -2,14 +2,20 @@
 <html lang="en">
     <head>
         <style>
-    /* Hanya mengubah warna ikon (SVG) di dalam tombol menjadi Biru Dongker */
-    #xy-btn-container > button svg,
-    #layer-panel > button svg,
-    #toggle-style-btn svg {
-        fill: #374774 !important;
+    /* Paksa semua isi tombol jadi Biru Dongker */
+    #xy-btn-container > button,
+    #xy-btn-container > button *,
+    #gps-box > button,
+    #gps-box > button *,
+    #layer-panel > button,
+    #layer-panel > button *,
+    #toggle-style-btn,
+    #toggle-style-btn * {
         color: #374774 !important;
+        fill: #374774 !important;
+        stroke: #374774 !important;
     }
-        </style>
+</style>
         <style>
     /* Khusus untuk layar HP (lebar maksimal 768px) */
     @media (max-width: 768px) {
