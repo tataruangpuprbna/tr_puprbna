@@ -50,7 +50,6 @@ window.addEventListener('load', function() {
         btn.onclick = function() {
             if (panel.style.display === 'none') {
                 panel.style.display = 'block';
-                btn.style.display = 'none';
             }
         };
 
