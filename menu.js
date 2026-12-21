@@ -3,15 +3,22 @@ window.addEventListener('load', function() {
         var m = window.map || window.olMap;
         var list = document.getElementById('layer-list');
         
+        // Tunggu peta dan elemen list siap
         if (!m || !list) return;
-        if (!list.innerHTML.includes('Memuat layer') && list.innerHTML !== '') {
+        
+        // Hentikan pengecekan setelah menunya sudah terisi
+        if (list.getAttribute('data-loaded') === 'true') {
             clearInterval(cekLayer);
             return;
         }
 
+        // Cek apakah semua layer sudah termuat (termasuk GeoJSON)
+        var hasLayers = false;
+        m.getLayers().forEach(function(l) { if(l instanceof ol.layer.Vector) hasLayers = true; });
+        if (!hasLayers) return;
+
         list.innerHTML = ''; 
         
-        // 1. Kumpulkan semua layer yang valid
         var layers = [];
         m.getLayers().forEach(function(layer) {
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
@@ -27,19 +34,22 @@ window.addEventListener('load', function() {
                     return;
                 }
                 
-                // Tentukan jenis geometri
+                // Deteksi jenis geometri (Point, Line, Polygon)
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
                 } else {
                     var source = layer.getSource();
-                    if (source && source.getFeatures().length > 0) {
-                        var geom = source.getFeatures()[0].getGeometry();
-                        if (geom) {
-                            var type = geom.getType();
-                            if (type === 'Point' || type === 'MultiPoint') geomType = 'Point';
-                            else if (type === 'LineString' || type === 'MultiLineString') geomType = 'Line';
-                            else if (type === 'Polygon' || type === 'MultiPolygon') geomType = 'Polygon';
+                    if (source) {
+                        var features = source.getFeatures();
+                        if (features.length > 0) {
+                            var geom = features[0].getGeometry();
+                            if (geom) {
+                                var type = geom.getType();
+                                if (type === 'Point' || type === 'MultiPoint') geomType = 'Point';
+                                else if (type === 'LineString' || type === 'MultiLineString') geomType = 'Line';
+                                else if (type === 'Polygon' || type === 'MultiPolygon') geomType = 'Polygon';
+                            }
                         }
                     }
                 }
@@ -47,23 +57,21 @@ window.addEventListener('load', function() {
                 layers.push({
                     layer: layer,
                     title: teks,
-                    geomType: geomType,
-                    originalName: nama
+                    geomType: geomType
                 });
             }
         });
 
-        // 2. Urutkan: Point -> Line -> Polygon -> Basemap
+        // Urutan: Point -> Line -> Polygon -> Basemap
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
                 return order[a.geomType] - order[b.geomType];
             }
-            // Jika jenis sama, urutkan berdasarkan nama (A-Z)
             return a.title.localeCompare(b.title);
         });
 
-        // 3. Tampilkan ke menu
+        // Tampilkan ke menu
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
@@ -99,6 +107,9 @@ window.addEventListener('load', function() {
         if(list.innerHTML === '') {
             list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
         }
+
+        // Tandai sudah selesai dimuat
+        list.setAttribute('data-loaded', 'true');
 
     }, 1000);
 });
