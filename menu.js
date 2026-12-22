@@ -1,24 +1,13 @@
 window.addEventListener('load', function() {
-    var cekLayer = setInterval(function() {
+    setTimeout(function() {
         var m = window.map || window.olMap;
+        if (!m) return;
         var list = document.getElementById('layer-list');
-        
-        // Tunggu peta dan elemen list siap
-        if (!m || !list) return;
-        
-        // Hentikan pengecekan setelah menunya sudah terisi
-        if (list.getAttribute('data-loaded') === 'true') {
-            clearInterval(cekLayer);
-            return;
-        }
+        if (!list) return;
 
-        // Cek apakah semua layer sudah termuat (termasuk GeoJSON)
-        var hasLayers = false;
-        m.getLayers().forEach(function(l) { if(l instanceof ol.layer.Vector) hasLayers = true; });
-        if (!hasLayers) return;
+        list.innerHTML = '';
 
-        list.innerHTML = ''; 
-        
+        // 1. Kumpulkan semua layer yang valid
         var layers = [];
         m.getLayers().forEach(function(layer) {
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
@@ -29,12 +18,11 @@ window.addEventListener('load', function() {
                 var teks = temp.textContent || temp.innerText || "";
                 var lowerTeks = teks.toLowerCase();
                 
-                // Filter buang layer yang tidak perlu
                 if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
                     return;
                 }
-                
-                // Deteksi jenis geometri (Point, Line, Polygon)
+
+                // Tentukan jenis geometri
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
@@ -53,7 +41,7 @@ window.addEventListener('load', function() {
                         }
                     }
                 }
-                
+
                 layers.push({
                     layer: layer,
                     title: teks,
@@ -62,7 +50,7 @@ window.addEventListener('load', function() {
             }
         });
 
-        // Urutan: Point -> Line -> Polygon -> Basemap
+        // 2. Urutkan: Point -> Line -> Polygon -> Basemap
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
@@ -71,18 +59,18 @@ window.addEventListener('load', function() {
             return a.title.localeCompare(b.title);
         });
 
-        // Tampilkan ke menu
+        // 3. Tampilkan ke menu
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
-            
+
             var label = document.createElement('label');
             label.style.display = 'flex';
             label.style.alignItems = 'flex-start';
             label.style.cursor = 'pointer';
             label.style.padding = '6px 0';
             label.style.marginBottom = '2px';
-            
+
             var cb = document.createElement('input');
             cb.type = 'checkbox';
             cb.checked = layer.getVisible();
@@ -96,20 +84,16 @@ window.addEventListener('load', function() {
                 teksRapi = teks.replace(/(Jalan)/g, '<br>$1').trim();
                 if (teksRapi.startsWith('<br>')) { teksRapi = teksRapi.substring(4); }
             }
-            
+
             var spanTeks = document.createElement('span');
             spanTeks.innerHTML = teksRapi;
             label.appendChild(spanTeks);
-            
+
             list.appendChild(label);
         });
 
         if(list.innerHTML === '') {
             list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
         }
-
-        // Tandai sudah selesai dimuat
-        list.setAttribute('data-loaded', 'true');
-
-    }, 1000);
+    }, 4000); // Tunggu 4 detik agar Jalan SK146 dan APKSB sudah termuat
 });
