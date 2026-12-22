@@ -343,7 +343,7 @@ window.addEventListener('load', function() {
         // --- 2. TAMBAH GEOJSON APKSB ---
         window.layerAPKSB = new ol.layer.Vector({
             source: new ol.source.Vector({
-                url: 'APKSB_WGS84.geojson', // Pastikan nama file ini persis
+                url: 'APKSB.geojson', // Pastikan nama file ini persis
                 format: new ol.format.GeoJSON()
             }),
             style: new ol.style.Style({
@@ -376,7 +376,7 @@ window.addEventListener('load', function() {
         // Membuat layer baru untuk Jalan SK146
         var layerSK146 = new ol.layer.Vector({
             source: new ol.source.Vector({
-                url: 'Jalan_SK146_2024.geojson',
+                url: 'Jalan SK146.geojson',
                 format: new ol.format.GeoJSON()
             }),
             style: new ol.style.Style({
