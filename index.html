@@ -499,44 +499,5 @@ window.addEventListener('load', function() {
     }, 2500);
 });
 </script>
-<script>
-window.addEventListener('load', function() {
-    // Tunggu sampai menu.js selesai membuat daftar (sekitar 5 detik)
-    setTimeout(function() {
-        var list = document.getElementById('layer-list');
-        if (!list) return;
-        
-        // Ambil semua label yang ada di menu
-        var labels = Array.from(list.querySelectorAll('label'));
-        
-        // Fungsi menentukan jenis geometri dari teks nama layer
-        function getGeomType(teks) {
-            var t = teks.toLowerCase();
-            if (t.includes('titik') || t.includes('apksb') || t.includes('teguran')) return 1; // Point
-            if (t.includes('jalan')) return 2; // Line
-            if (t.includes('gampong') || t.includes('pkkpr')) return 3; // Polygon
-            if (t.includes('satelit')) return 4; // Basemap
-            return 5; // Other
-        }
-
-        // Urutkan label berdasarkan jenis geometri, lalu abjad
-        labels.sort(function(a, b) {
-            var teksA = a.textContent.trim();
-            var teksB = b.textContent.trim();
-            var typeA = getGeomType(teksA);
-            var typeB = getGeomType(teksB);
-            
-            if (typeA !== typeB) return typeA - typeB;
-            return teksA.localeCompare(teksB);
-        });
-
-        // Kosongkan dan masukkan ulang sesuai urutan baru
-        list.innerHTML = '';
-        labels.forEach(function(label) {
-            list.appendChild(label);
-        });
-    }, 5000); // Tunggu 5 detik agar semua layer (termasuk Jalan SK146) sudah masuk
-});
-</script>
 </body>
 </html>
