@@ -305,64 +305,6 @@ function locateMe() {
     }
 }
 </script>
-<script>
-// Fungsi untuk mengecek apakah peta sudah siap
-var cekPeta = setInterval(function() {
-    var m = window.map || window.olMap;
-    var list = document.getElementById('layer-list');
-    
-    // Jika peta sudah ada DAN elemen list sudah ada
-    if (m && list) {
-        clearInterval(cekPeta); // Hentikan pengecekan
-        
-        list.innerHTML = ''; 
-        var jumlahLayer = 0;
-
-        m.getLayers().forEach(function(layer) {
-            var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
-            
-            if (layer instanceof ol.layer.Vector || isEsri) {
-                var nama = layer.get('title') || layer.get('name') || "";
-                var temp = document.createElement("div");
-                temp.innerHTML = nama;
-                var teks = temp.textContent || temp.innerText || "";
-                                var teksRapi = teks;
-                if ((teks.match(/Jalan/g) || []).length > 1) {
-                    teksRapi = teks.replace(/(Jalan)/g, '<br>$1').trim();
-                    if (teksRapi.startsWith('<br>')) { teksRapi = teksRapi.substring(4); }
-                }
-                
-                var lowerTeks = teks.toLowerCase();
-                // Filter: Buang "layer peta", "basemap", "tanpa nama", dan teks kosong
-                if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
-                    return;
-                }
-
-                var label = document.createElement('label');
-                label.style.whiteSpace = 'normal';
-                label.style.wordWrap = 'break-word';
-                label.style.maxWidth = '250px';
-                label.style.display = 'block';
-                var cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.checked = layer.getVisible();
-                cb.onchange = function() { layer.setVisible(this.checked); };
-                label.appendChild(cb);
-                var spanTeks = document.createElement('span');
-                spanTeks.innerHTML = teksRapi;
-                label.appendChild(spanTeks);
-                list.appendChild(label);
-                jumlahLayer++;
-            }
-        });
-        
-        if(jumlahLayer === 0) {
-            list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
-        }
-    }
-}, 500); // Cek setiap 0.5 detik sampai peta siap
-</script>
-<!-- PANEL MENU LAYER -->
 <!-- PANEL MENU LAYER -->
 <div id="layer-panel" style="position: absolute; top: 78px; right: 10px; z-index: 9999; font-family: sans-serif; text-align: right;">
     
@@ -380,55 +322,6 @@ var cekPeta = setInterval(function() {
         </div>
     </div>   
 </div>
-<script>
-var cekPeta = setInterval(function() {
-    var m = window.map || window.olMap;
-    var list = document.getElementById('layer-list');
-    
-    if (m && list) {
-        clearInterval(cekPeta); 
-        
-        list.innerHTML = ''; 
-        var jumlahLayer = 0;
-
-        m.getLayers().forEach(function(layer) {
-            var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
-            
-            if (layer instanceof ol.layer.Vector || isEsri) {
-                var nama = layer.get('title') || layer.get('name') || "";
-                var temp = document.createElement("div");
-                temp.innerHTML = nama;
-                var teks = temp.textContent || temp.innerText || "";
-                
-                var lowerTeks = teks.toLowerCase();
-                if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
-                    return;
-                }
-
-                var label = document.createElement('label');
-                label.style.whiteSpace = 'normal';
-                label.style.wordWrap = 'break-word';
-                label.style.maxWidth = '250px';
-                label.style.display = 'block';
-                var cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.checked = layer.getVisible();
-                cb.onchange = function() { layer.setVisible(this.checked); };
-                label.appendChild(cb);
-                var spanTeks = document.createElement('span');
-                spanTeks.innerHTML = teksRapi;
-                label.appendChild(spanTeks);
-                list.appendChild(label);
-                jumlahLayer++;
-            }
-        });
-        
-        if(jumlahLayer === 0) {
-            list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
-        }
-    }
-}, 500); 
-</script>
 <script>
 window.addEventListener('load', function() {
     setTimeout(function() {
