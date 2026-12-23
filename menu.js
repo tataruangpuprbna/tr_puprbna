@@ -1,18 +1,20 @@
 window.addEventListener('load', function() {
-    function buatMenu() {
+    var cek = setInterval(function() {
         var m = window.map || window.olMap;
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // Cukup tunggu APKSB & Jalan SK146 ADA (tidak perlu ready)
-        var adaAPKSB = false;
-        var adaSK146 = false;
+        // Pastikan kedua layer GeoJSON sudah ADA
+        var adaAPKSB = false, adaSK146 = false;
         m.getLayers().forEach(function(layer) {
             var t = layer.get('title') || "";
             if (t === 'APKSB') adaAPKSB = true;
             if (t === 'Jalan SK146') adaSK146 = true;
         });
         if (!adaAPKSB || !adaSK146) return;
+
+        // Sekali saja: hentikan pengecekan dan buat menu final
+        clearInterval(cek);
 
         var layers = [];
         m.getLayers().forEach(function(layer) {
@@ -49,15 +51,14 @@ window.addEventListener('load', function() {
             }
         });
 
-        // Urutkan
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) return order[a.geomType] - order[b.geomType];
             return a.title.localeCompare(b.title);
         });
 
-        // Buat ulang menu
         list.innerHTML = '';
+
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
@@ -88,8 +89,5 @@ window.addEventListener('load', function() {
 
             list.appendChild(label);
         });
-    }
-
-    // Panggil berulang sampai layer siap
-    setInterval(buatMenu, 1000);
+    }, 1000);
 });
