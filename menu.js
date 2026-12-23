@@ -65,6 +65,11 @@ window.addEventListener('load', function() {
                 }
 
                 layers.push({ layer: layer, title: teks, geomType: geomType });
+                // Paksa urutkan ulang setiap kali menu dibuat
+    layers.sort(function(a, b) {
+    var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
+    if (order[a.geomType] !== order[b.geomType]) return order[a.geomType] - order[b.geomType];
+    return a.title.localeCompare(b.title);
             }
         });
 
