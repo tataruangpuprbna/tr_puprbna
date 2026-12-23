@@ -1,13 +1,28 @@
 window.addEventListener('load', function() {
-    setTimeout(function() {
+    // Tunggu sampai layer APKSB dan Jalan SK146 benar-benar ada
+    var cekLayer = setInterval(function() {
         var m = window.map || window.olMap;
-        if (!m) return;
         var list = document.getElementById('layer-list');
-        if (!list) return;
+        if (!m || !list) return;
 
+        // Cek apakah layer APKSB dan Jalan SK146 sudah ada
+        var adaAPKSB = false;
+        var adaSK146 = false;
+        m.getLayers().forEach(function(layer) {
+            var t = layer.get('title') || "";
+            if (t === 'APKSB') adaAPKSB = true;
+            if (t.includes('Jalan SK146')) adaSK146 = true;
+        });
+
+        // Jika belum ada, tunggu lagi
+        if (!adaAPKSB || !adaSK146) return;
+
+        // Hentikan pengecekan
+        clearInterval(cekLayer);
+
+        // Bersihkan menu dan buat ulang dengan urutan
         list.innerHTML = '';
 
-        // 1. Kumpulkan semua layer yang valid
         var layers = [];
         m.getLayers().forEach(function(layer) {
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
@@ -22,7 +37,7 @@ window.addEventListener('load', function() {
                     return;
                 }
 
-                // Tentukan jenis geometri
+                // Deteksi jenis geometri
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
@@ -42,15 +57,11 @@ window.addEventListener('load', function() {
                     }
                 }
 
-                layers.push({
-                    layer: layer,
-                    title: teks,
-                    geomType: geomType
-                });
+                layers.push({ layer: layer, title: teks, geomType: geomType });
             }
         });
 
-        // 2. Urutkan: Point -> Line -> Polygon -> Basemap
+        // Urutan: Point -> Line -> Polygon -> Basemap
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
@@ -59,7 +70,7 @@ window.addEventListener('load', function() {
             return a.title.localeCompare(b.title);
         });
 
-        // 3. Tampilkan ke menu
+        // Tampilkan
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
@@ -95,5 +106,6 @@ window.addEventListener('load', function() {
         if(list.innerHTML === '') {
             list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
         }
-    }, 4000); // Tunggu 4 detik agar Jalan SK146 dan APKSB sudah termuat
+
+    }, 1000); // Cek setiap 1 detik sampai APKSB dan Jalan SK146 siap
 });
