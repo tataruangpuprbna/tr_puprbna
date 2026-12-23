@@ -4,13 +4,26 @@ window.addEventListener('load', function() {
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // Simpan status checkbox yang sudah ada
+        // 1. Tunggu sampai APKSB dan Jalan SK146 benar-benar ada
+        var adaAPKSB = false;
+        var adaSK146 = false;
+        m.getLayers().forEach(function(layer) {
+            var t = layer.get('title') || "";
+            if (t === 'APKSB') adaAPKSB = true;
+            if (t === 'Jalan SK146') adaSK146 = true;
+        });
+
+        // Jika belum ada, jangan buat menu dulu
+        if (!adaAPKSB || !adaSK146) return;
+
+        // 2. Simpan status checkbox lama
         var statusLama = {};
         list.querySelectorAll('label').forEach(function(label) {
             var cb = label.querySelector('input');
             if (cb) statusLama[label.textContent.trim()] = cb.checked;
         });
 
+        // 3. Kumpulkan semua layer yang valid
         var layers = [];
         m.getLayers().forEach(function(layer) {
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
@@ -48,6 +61,7 @@ window.addEventListener('load', function() {
             }
         });
 
+        // 4. Urutkan: Point -> Line -> Polygon -> Basemap -> Other
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
@@ -56,6 +70,7 @@ window.addEventListener('load', function() {
             return a.title.localeCompare(b.title);
         });
 
+        // 5. Tampilkan ke menu
         list.innerHTML = '';
 
         layers.forEach(function(item) {
@@ -89,11 +104,15 @@ window.addEventListener('load', function() {
 
             list.appendChild(label);
         });
+
+        if (list.innerHTML === '') {
+            list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
+        }
     }
 
-    // Panggil pertama kali
-    setTimeout(buatMenu, 3000);
+    // Panggil pertama kali setelah 1 detik
+    setTimeout(buatMenu, 1000);
 
-    // Perbarui daftar setiap 3 detik untuk menangkap layer GeoJSON yang telat datang
-    setInterval(buatMenu, 3000);
+    // Perbarui setiap 1 detik sampai APKSB & Jalan SK146 siap
+    setInterval(buatMenu, 1000);
 });
