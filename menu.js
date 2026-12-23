@@ -1,18 +1,15 @@
 window.addEventListener('load', function() {
-    var cekLayer = setInterval(function() {
+    function buatMenu() {
         var m = window.map || window.olMap;
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // Hitung layer vektor yang sudah ada
-        var vectorCount = 0;
-        m.getLayers().forEach(function(layer) {
-            if (layer instanceof ol.layer.Vector) vectorCount++;
+        // Simpan status checkbox yang sudah ada
+        var statusLama = {};
+        list.querySelectorAll('label').forEach(function(label) {
+            var cb = label.querySelector('input');
+            if (cb) statusLama[label.textContent.trim()] = cb.checked;
         });
-        if (vectorCount < 2) return; // Tunggu sampai minimal 2 layer vektor siap
-
-        clearInterval(cekLayer);
-        list.innerHTML = '';
 
         var layers = [];
         m.getLayers().forEach(function(layer) {
@@ -28,7 +25,6 @@ window.addEventListener('load', function() {
                     return;
                 }
 
-                // Deteksi jenis geometri
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
@@ -52,7 +48,6 @@ window.addEventListener('load', function() {
             }
         });
 
-        // Urutan: Point -> Line -> Polygon -> Basemap -> Other
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
@@ -60,6 +55,8 @@ window.addEventListener('load', function() {
             }
             return a.title.localeCompare(b.title);
         });
+
+        list.innerHTML = '';
 
         layers.forEach(function(item) {
             var layer = item.layer;
@@ -74,7 +71,7 @@ window.addEventListener('load', function() {
 
             var cb = document.createElement('input');
             cb.type = 'checkbox';
-            cb.checked = layer.getVisible();
+            cb.checked = (statusLama[teks] !== undefined) ? statusLama[teks] : layer.getVisible();
             cb.style.marginRight = '8px';
             cb.style.marginTop = '3px';
             cb.onchange = function() { layer.setVisible(this.checked); };
@@ -92,10 +89,11 @@ window.addEventListener('load', function() {
 
             list.appendChild(label);
         });
+    }
 
-        if(list.innerHTML === '') {
-            list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
-        }
+    // Panggil pertama kali
+    setTimeout(buatMenu, 3000);
 
-    }, 1000);
+    // Perbarui daftar setiap 3 detik untuk menangkap layer GeoJSON yang telat datang
+    setInterval(buatMenu, 3000);
 });
