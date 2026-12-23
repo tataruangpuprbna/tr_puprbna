@@ -339,24 +339,6 @@ window.addEventListener('load', function() {
         });
         m.addLayer(basemapSatelit);
         basemapSatelit.setZIndex(-999); // Taruh paling bawah
-
-        // --- 2. TAMBAH GEOJSON APKSB ---
-        window.layerAPKSB = new ol.layer.Vector({
-            source: new ol.source.Vector({
-                url: 'APKSB.geojson', // Pastikan nama file ini persis
-                format: new ol.format.GeoJSON()
-            }),
-            style: new ol.style.Style({
-                image: new ol.style.Circle({
-                    radius: 7,
-                    fill: new ol.style.Fill({color: 'blue'}),
-                    stroke: new ol.style.Stroke({color: 'white', width: 2})
-                })
-            }),
-            title: 'APKSB',
-            visible: false // Agar tidak langsung terbuka
-        });
-        m.addLayer(window.layerAPKSB);
                 // Interaksi klik untuk memunculkan popup APKSB
         // Interaksi klik untuk memunculkan popup APKSB & Gampong        
     }, 2500); // Tunggu 2.5 detik agar peta utama siap
