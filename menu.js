@@ -4,17 +4,37 @@ window.addEventListener('load', function() {
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // Pastikan kedua layer GeoJSON sudah ADA
-        var adaAPKSB = false, adaSK146 = false;
+        // Tunggu sampai semua layer yang disebut ada
+        var titles = [];
         m.getLayers().forEach(function(layer) {
-            var t = layer.get('title') || "";
-            if (t === 'APKSB') adaAPKSB = true;
-            if (t === 'Jalan SK146') adaSK146 = true;
+            var t = layer.get('title') || layer.get('name') || "";
+            titles.push(t);
         });
-        if (!adaAPKSB || !adaSK146) return;
 
-        // Sekali saja: hentikan pengecekan dan buat menu final
+        var wajib = ['Titik Teguran', 'APKSB', 'Jalan SK146', 'Satelit (Esri)'];
+        var semuaAda = wajib.every(function(w) { return titles.some(function(t) { return t.includes(w); }); });
+        if (!semuaAda) return;
+
         clearInterval(cek);
+
+        // Daftar nama layer sesuai urutan yang diinginkan
+        var urutan = [
+            'Titik Teguran',
+            'APKSB',
+            'Jalan Arteri Primer',
+            'Jalan Kolektor',
+            'Jalan Lingkungan',
+            'Jalan Lokal',
+            'Jalan SK146',
+            'Gampong',
+            'PKKPR_2026',
+            'PKKPR_2025',
+            'PKKPR_2024',
+            'PKKPR_2023',
+            'PKKPR_',
+            'PKKPR 2020_2022',
+            'Satelit (Esri)'
+        ];
 
         var layers = [];
         m.getLayers().forEach(function(layer) {
@@ -28,37 +48,20 @@ window.addEventListener('load', function() {
 
                 if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") return;
 
-                var geomType = 'Other';
-                if (isEsri) {
-                    geomType = 'Basemap';
-                } else {
-                    var src = layer.getSource();
-                    if (src) {
-                        var feats = src.getFeatures();
-                        if (feats.length > 0) {
-                            var g = feats[0].getGeometry();
-                            if (g) {
-                                var type = g.getType();
-                                if (type === 'Point' || type === 'MultiPoint') geomType = 'Point';
-                                else if (type === 'LineString' || type === 'MultiLineString') geomType = 'Line';
-                                else if (type === 'Polygon' || type === 'MultiPolygon') geomType = 'Polygon';
-                            }
-                        }
-                    }
-                }
-
-                layers.push({ layer: layer, title: teks, geomType: geomType });
+                layers.push({ layer: layer, title: teks });
             }
         });
 
-        var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
+        // Urutkan sesuai array 'urutan'
         layers.sort(function(a, b) {
-            if (order[a.geomType] !== order[b.geomType]) return order[a.geomType] - order[b.geomType];
-            return a.title.localeCompare(b.title);
+            var indexA = urutan.findIndex(function(u) { return a.title.includes(u); });
+            var indexB = urutan.findIndex(function(u) { return b.title.includes(u); });
+            if (indexA === -1) indexA = 999;
+            if (indexB === -1) indexB = 999;
+            return indexA - indexB;
         });
 
         list.innerHTML = '';
-
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
