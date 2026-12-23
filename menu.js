@@ -70,7 +70,7 @@ window.addEventListener('load', function() {
             label.style.display = 'flex';
             label.style.alignItems = 'flex-start';
             label.style.cursor = 'pointer';
-            label.style.padding = '6px 0';
+            label.style.padding = '3px 0';
 
             var cb = document.createElement('input');
             cb.type = 'checkbox';
