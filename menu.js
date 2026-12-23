@@ -4,33 +4,16 @@ window.addEventListener('load', function() {
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // 1. Cek apakah APKSB dan Jalan SK146 sudah ada DAN sudah ready
-        var apksbReady = false;
-        var sk146Ready = false;
-
+        // Cukup tunggu APKSB & Jalan SK146 ADA (tidak perlu ready)
+        var adaAPKSB = false;
+        var adaSK146 = false;
         m.getLayers().forEach(function(layer) {
             var t = layer.get('title') || "";
-            if (t === 'APKSB') {
-                var src = layer.getSource();
-                if (src && src.getState() === 'ready') apksbReady = true;
-            }
-            if (t === 'Jalan SK146') {
-                var src = layer.getSource();
-                if (src && src.getState() === 'ready') sk146Ready = true;
-            }
+            if (t === 'APKSB') adaAPKSB = true;
+            if (t === 'Jalan SK146') adaSK146 = true;
         });
+        if (!adaAPKSB || !adaSK146) return;
 
-        // Jika belum ready, jangan buat menu dulu
-        if (!apksbReady || !sk146Ready) return;
-
-        // 2. Simpan status checkbox lama
-        var statusLama = {};
-        list.querySelectorAll('label').forEach(function(label) {
-            var cb = label.querySelector('input');
-            if (cb) statusLama[label.textContent.trim()] = cb.checked;
-        });
-
-        // 3. Kumpulkan layer
         var layers = [];
         m.getLayers().forEach(function(layer) {
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
@@ -41,21 +24,19 @@ window.addEventListener('load', function() {
                 var teks = temp.textContent || temp.innerText || "";
                 var lowerTeks = teks.toLowerCase();
 
-                if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
-                    return;
-                }
+                if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") return;
 
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
                 } else {
-                    var source = layer.getSource();
-                    if (source) {
-                        var features = source.getFeatures();
-                        if (features.length > 0) {
-                            var geom = features[0].getGeometry();
-                            if (geom) {
-                                var type = geom.getType();
+                    var src = layer.getSource();
+                    if (src) {
+                        var feats = src.getFeatures();
+                        if (feats.length > 0) {
+                            var g = feats[0].getGeometry();
+                            if (g) {
+                                var type = g.getType();
                                 if (type === 'Point' || type === 'MultiPoint') geomType = 'Point';
                                 else if (type === 'LineString' || type === 'MultiLineString') geomType = 'Line';
                                 else if (type === 'Polygon' || type === 'MultiPolygon') geomType = 'Polygon';
@@ -65,26 +46,18 @@ window.addEventListener('load', function() {
                 }
 
                 layers.push({ layer: layer, title: teks, geomType: geomType });
-                // Paksa urutkan ulang setiap kali menu dibuat
-    layers.sort(function(a, b) {
-    var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
-    if (order[a.geomType] !== order[b.geomType]) return order[a.geomType] - order[b.geomType];
-    return a.title.localeCompare(b.title);
             }
         });
 
-        // 4. Urutkan
+        // Urutkan
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
-            if (order[a.geomType] !== order[b.geomType]) {
-                return order[a.geomType] - order[b.geomType];
-            }
+            if (order[a.geomType] !== order[b.geomType]) return order[a.geomType] - order[b.geomType];
             return a.title.localeCompare(b.title);
         });
 
-        // 5. Tampilkan
+        // Buat ulang menu
         list.innerHTML = '';
-
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
@@ -94,11 +67,10 @@ window.addEventListener('load', function() {
             label.style.alignItems = 'flex-start';
             label.style.cursor = 'pointer';
             label.style.padding = '6px 0';
-            label.style.marginBottom = '2px';
 
             var cb = document.createElement('input');
             cb.type = 'checkbox';
-            cb.checked = (statusLama[teks] !== undefined) ? statusLama[teks] : layer.getVisible();
+            cb.checked = layer.getVisible();
             cb.style.marginRight = '8px';
             cb.style.marginTop = '3px';
             cb.onchange = function() { layer.setVisible(this.checked); };
@@ -107,7 +79,7 @@ window.addEventListener('load', function() {
             var teksRapi = teks;
             if ((teks.match(/Jalan/g) || []).length > 1) {
                 teksRapi = teks.replace(/(Jalan)/g, '<br>$1').trim();
-                if (teksRapi.startsWith('<br>')) { teksRapi = teksRapi.substring(4); }
+                if (teksRapi.startsWith('<br>')) teksRapi = teksRapi.substring(4);
             }
 
             var spanTeks = document.createElement('span');
@@ -116,12 +88,8 @@ window.addEventListener('load', function() {
 
             list.appendChild(label);
         });
-
-        if (list.innerHTML === '') {
-            list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
-        }
     }
 
-    // Cek terus sampai APKSB & Jalan SK146 ready
+    // Panggil berulang sampai layer siap
     setInterval(buatMenu, 1000);
 });
