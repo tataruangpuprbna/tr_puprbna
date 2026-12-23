@@ -4,22 +4,14 @@ window.addEventListener('load', function() {
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // Cek apakah SEMUA layer GeoJSON sudah selesai loading
-        var semuaSiap = true;
+        // Hitung layer vektor yang sudah ada
+        var vectorCount = 0;
         m.getLayers().forEach(function(layer) {
-            if (layer instanceof ol.layer.Vector) {
-                var source = layer.getSource();
-                if (source && source.getState() !== 'ready') {
-                    semuaSiap = false;
-                }
-            }
+            if (layer instanceof ol.layer.Vector) vectorCount++;
         });
-        if (!semuaSiap) return;
+        if (vectorCount < 2) return; // Tunggu sampai minimal 2 layer vektor siap
 
-        // Hentikan pengecekan
         clearInterval(cekLayer);
-
-        // Bersihkan dan buat ulang menu
         list.innerHTML = '';
 
         var layers = [];
@@ -31,12 +23,12 @@ window.addEventListener('load', function() {
                 temp.innerHTML = nama;
                 var teks = temp.textContent || temp.innerText || "";
                 var lowerTeks = teks.toLowerCase();
-                
+
                 if (lowerTeks.includes('layer peta') || lowerTeks.includes('basemap') || lowerTeks.includes('tanpa nama') || teks.trim() === "") {
                     return;
                 }
 
-                // Deteksi geometri
+                // Deteksi jenis geometri
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
@@ -60,7 +52,7 @@ window.addEventListener('load', function() {
             }
         });
 
-        // Urutan: Point -> Line -> Polygon -> Basemap
+        // Urutan: Point -> Line -> Polygon -> Basemap -> Other
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
@@ -69,7 +61,6 @@ window.addEventListener('load', function() {
             return a.title.localeCompare(b.title);
         });
 
-        // Tampilkan
         layers.forEach(function(item) {
             var layer = item.layer;
             var teks = item.title;
