@@ -1,26 +1,25 @@
 window.addEventListener('load', function() {
-    // Tunggu sampai layer APKSB dan Jalan SK146 benar-benar ada
     var cekLayer = setInterval(function() {
         var m = window.map || window.olMap;
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // Cek apakah layer APKSB dan Jalan SK146 sudah ada
-        var adaAPKSB = false;
-        var adaSK146 = false;
+        // Cek apakah SEMUA layer GeoJSON sudah selesai loading
+        var semuaSiap = true;
         m.getLayers().forEach(function(layer) {
-            var t = layer.get('title') || "";
-            if (t === 'APKSB') adaAPKSB = true;
-            if (t.includes('Jalan SK146')) adaSK146 = true;
+            if (layer instanceof ol.layer.Vector) {
+                var source = layer.getSource();
+                if (source && source.getState() !== 'ready') {
+                    semuaSiap = false;
+                }
+            }
         });
-
-        // Jika belum ada, tunggu lagi
-        if (!adaAPKSB || !adaSK146) return;
+        if (!semuaSiap) return;
 
         // Hentikan pengecekan
         clearInterval(cekLayer);
 
-        // Bersihkan menu dan buat ulang dengan urutan
+        // Bersihkan dan buat ulang menu
         list.innerHTML = '';
 
         var layers = [];
@@ -37,7 +36,7 @@ window.addEventListener('load', function() {
                     return;
                 }
 
-                // Deteksi jenis geometri
+                // Deteksi geometri
                 var geomType = 'Other';
                 if (isEsri) {
                     geomType = 'Basemap';
@@ -107,5 +106,5 @@ window.addEventListener('load', function() {
             list.innerHTML = '<em style="color: red;">Layer tidak ditemukan</em>';
         }
 
-    }, 1000); // Cek setiap 1 detik sampai APKSB dan Jalan SK146 siap
+    }, 1000);
 });
