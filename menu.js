@@ -4,17 +4,24 @@ window.addEventListener('load', function() {
         var list = document.getElementById('layer-list');
         if (!m || !list) return;
 
-        // 1. Tunggu sampai APKSB dan Jalan SK146 benar-benar ada
-        var adaAPKSB = false;
-        var adaSK146 = false;
+        // 1. Cek apakah APKSB dan Jalan SK146 sudah ada DAN sudah ready
+        var apksbReady = false;
+        var sk146Ready = false;
+
         m.getLayers().forEach(function(layer) {
             var t = layer.get('title') || "";
-            if (t === 'APKSB') adaAPKSB = true;
-            if (t === 'Jalan SK146') adaSK146 = true;
+            if (t === 'APKSB') {
+                var src = layer.getSource();
+                if (src && src.getState() === 'ready') apksbReady = true;
+            }
+            if (t === 'Jalan SK146') {
+                var src = layer.getSource();
+                if (src && src.getState() === 'ready') sk146Ready = true;
+            }
         });
 
-        // Jika belum ada, jangan buat menu dulu
-        if (!adaAPKSB || !adaSK146) return;
+        // Jika belum ready, jangan buat menu dulu
+        if (!apksbReady || !sk146Ready) return;
 
         // 2. Simpan status checkbox lama
         var statusLama = {};
@@ -23,7 +30,7 @@ window.addEventListener('load', function() {
             if (cb) statusLama[label.textContent.trim()] = cb.checked;
         });
 
-        // 3. Kumpulkan semua layer yang valid
+        // 3. Kumpulkan layer
         var layers = [];
         m.getLayers().forEach(function(layer) {
             var isEsri = (layer instanceof ol.layer.Tile && layer.get('title') === 'Satelit (Esri)');
@@ -61,7 +68,7 @@ window.addEventListener('load', function() {
             }
         });
 
-        // 4. Urutkan: Point -> Line -> Polygon -> Basemap -> Other
+        // 4. Urutkan
         var order = { 'Point': 1, 'Line': 2, 'Polygon': 3, 'Basemap': 4, 'Other': 5 };
         layers.sort(function(a, b) {
             if (order[a.geomType] !== order[b.geomType]) {
@@ -70,7 +77,7 @@ window.addEventListener('load', function() {
             return a.title.localeCompare(b.title);
         });
 
-        // 5. Tampilkan ke menu
+        // 5. Tampilkan
         list.innerHTML = '';
 
         layers.forEach(function(item) {
@@ -110,9 +117,6 @@ window.addEventListener('load', function() {
         }
     }
 
-    // Panggil pertama kali setelah 1 detik
-    setTimeout(buatMenu, 1000);
-
-    // Perbarui setiap 1 detik sampai APKSB & Jalan SK146 siap
+    // Cek terus sampai APKSB & Jalan SK146 ready
     setInterval(buatMenu, 1000);
 });
