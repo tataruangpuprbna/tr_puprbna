@@ -393,5 +393,31 @@ window.addEventListener('load', function() {
     }, 2500);
 });
 </script>
+<script>
+window.addEventListener('load', function() {
+    setTimeout(function() {
+        var m = window.map || window.olMap;
+        if (!m) return;
+
+        // APKSB
+        var layerAPKSB = new ol.layer.Vector({
+            source: new ol.source.Vector({ url: 'APKSB_WGS84.geojson', format: new ol.format.GeoJSON() }),
+            style: new ol.style.Style({ image: new ol.style.Circle({ radius: 7, fill: new ol.style.Fill({color: 'blue'}), stroke: new ol.style.Stroke({color: 'white', width: 2}) }) }),
+            title: 'APKSB',
+            visible: false
+        });
+        m.addLayer(layerAPKSB);
+
+        // Jalan SK146
+        var layerSK146 = new ol.layer.Vector({
+            source: new ol.source.Vector({ url: 'Jalan_SK146_2024.geojson', format: new ol.format.GeoJSON() }),
+            style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(55, 71, 116, 1)', width: 2 }) }),
+            title: 'Jalan SK146',
+            visible: false
+        });
+        m.addLayer(layerSK146);
+    }, 2000);
+});
+</script>
 </body>
 </html>
