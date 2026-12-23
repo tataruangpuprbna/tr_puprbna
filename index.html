@@ -354,24 +354,6 @@ window.addEventListener('load', function() {
     setTimeout(function() {
         var m = window.map || window.olMap;
         if (!m) return;
-
-        // Membuat layer baru untuk Jalan SK146
-        var layerSK146 = new ol.layer.Vector({
-            source: new ol.source.Vector({
-                url: 'Jalan SK146.geojson',
-                format: new ol.format.GeoJSON()
-            }),
-            style: new ol.style.Style({
-                stroke: new ol.style.Stroke({
-                    color: 'rgba(55, 71, 116, 1)', // Warna default Biru Dongker (#374774)
-                    width: 2
-                })
-            }),
-            title: 'Jalan SK146',
-            visible: false // Default mati, bisa dicentang di Menu Layer
-        });
-
-        m.addLayer(layerSK146);
     }, 2500);
 });
 </script>
